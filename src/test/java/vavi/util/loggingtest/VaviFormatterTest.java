@@ -54,6 +54,21 @@ public class VaviFormatterTest {
     }
 
     @Test
+    public void test4() {
+        System.setProperty("vavi.util.logging.VaviFormatter.classMethod", "vavi\\.util\\.logging\\.VaviFormatter#format");
+        LogRecord record = new LogRecord(Level.SEVERE, "oops");
+        record.setThrown(new IllegalStateException("outer", new java.io.IOException("inner")));
+        VaviFormatter formatter = new VaviFormatter();
+        String s = formatter.format(record);
+        assertAll(
+                () -> assertTrue(s.contains("[SEVERE] oops"), s),
+                () -> assertTrue(s.contains("at vavi.util.loggingtest.VaviFormatterTest.test4(VaviFormatterTest.java:"), s),
+                () -> assertTrue(s.contains("java.lang.IllegalStateException: outer"), s),
+                () -> assertTrue(s.contains("Caused by: java.io.IOException: inner"), s)
+        );
+    }
+
+    @Test
     public void test2() {
         Pattern p = Pattern.compile("sun\\.util\\.logging\\.PlatformLogger.JavaLoggerProxy#doLog");
         Matcher m = p.matcher("sun.util.logging.PlatformLogger$JavaLoggerProxy#doLog");
