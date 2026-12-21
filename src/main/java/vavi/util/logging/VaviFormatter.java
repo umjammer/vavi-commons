@@ -7,6 +7,8 @@
 package vavi.util.logging;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.logging.Formatter;
@@ -106,67 +108,51 @@ t.printStackTrace(System.err);
     @Override
     public String format(LogRecord record) {
         StringBuilder sb = new StringBuilder();
-        if (record.getThrown() != null) {
-            sb.append(record.getThrown());
-            sb.append(EOL);
-            StackTraceElement[] stes = record.getThrown().getStackTrace();
-            for (StackTraceElement ste : stes) {
-                sb.append("\tat ");
-                sb.append(ste);
-                sb.append(EOL);
-            }
-            return sb.toString();
-        } else {
-            String message = formatMessage(record);
-            message = message != null ? message.replaceFirst(EOL + "$", "") : "";
-            StackTraceElement[] stes = new Exception().getStackTrace();
-            StackTraceElement ste = findStackTraceElement(stes);
-            if (ste != null) {
-                sb.append(color1);
-                sb.append(sdf.format(new Date()));
-                sb.append(color0);
-                sb.append(" [");
-                sb.append(record.getLevel());
-                sb.append("] ");
-                sb.append(message);
-                sb.append(EOL);
-                sb.append(color1);
-                sb.append("\tat ");
-                sb.append(ste.getClassName());
-                sb.append(".");
-                sb.append(ste.getMethodName());
-                sb.append("(");
-                if (ste.getFileName() != null) {
-                    sb.append(ste.getFileName());
-                    sb.append(":");
-                    sb.append(ste.getLineNumber());
-                } else {
-                    sb.append("Unknown");
-                }
-                sb.append(")");
-                sb.append(color0);
-                sb.append(EOL);
+
+        String message = formatMessage(record);
+        message = message != null ? message.replaceFirst(EOL + "$", "") : "";
+        StackTraceElement[] stes = new Exception().getStackTrace();
+        StackTraceElement ste = findStackTraceElement(stes);
+
+        sb.append(color1);
+        sb.append(sdf.format(new Date()));
+        sb.append(color0);
+        sb.append(" [");
+        sb.append(record.getLevel());
+        sb.append("] ");
+        sb.append(message);
+        sb.append(EOL);
+        sb.append(color1);
+        sb.append("\tat ");
+        if (ste != null) {
+            sb.append(ste.getClassName());
+            sb.append(".");
+            sb.append(ste.getMethodName());
+            sb.append("(");
+            if (ste.getFileName() != null) {
+                sb.append(ste.getFileName());
+                sb.append(":");
+                sb.append(ste.getLineNumber());
             } else {
-                sb.append(color1);
-                sb.append(sdf.format(new Date()));
-                sb.append(color0);
-                sb.append(" [");
-                sb.append(record.getLevel());
-                sb.append("] ");
-                sb.append(message);
-                sb.append(EOL);
-                sb.append(color1);
-                sb.append("\tat ");
-                sb.append(record.getSourceClassName() != null ? StringUtil.getClassName(record.getSourceClassName()) : "???");
-                sb.append(".");
-                sb.append(record.getSourceMethodName());
-                sb.append("(");
                 sb.append("Unknown");
-                sb.append(")");
-                sb.append(color0);
-                sb.append(EOL);
             }
-            return sb.toString();
+        } else {
+            sb.append(record.getSourceClassName() != null ? StringUtil.getClassName(record.getSourceClassName()) : "???");
+            sb.append(".");
+            sb.append(record.getSourceMethodName());
+            sb.append("(");
+            sb.append("Unknown");
         }
+        sb.append(")");
+        sb.append(color0);
+        sb.append(EOL);
+
+        if (record.getThrown() != null) {
+            StringWriter sw = new StringWriter();
+            record.getThrown().printStackTrace(new PrintWriter(sw));
+            sb.append(sw);
+        }
+
+        return sb.toString();
     }
 }
