@@ -16,7 +16,6 @@ import java.util.logging.LogRecord;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import vavi.util.StringUtil;
 import vavi.util.properties.annotation.Property;
 import vavi.util.properties.annotation.PropsEntity;
 
@@ -83,7 +82,7 @@ t.printStackTrace(System.err);
 //System.err.println("--------");
 //java.util.List<String> x = new java.util.ArrayList<>();
         StackTraceElement result = null;
-        for (int i = 0; i < stes.length - 1; i++) {
+        for (int i = 0; i < stes.length; i++) {
             Matcher matcher = pattern.matcher(stes[i].getClassName() + "#" + stes[i].getMethodName());
 //System.err.println("[" + i + "]: " + stes[i].getClassName() + "#" + stes[i].getMethodName() + " - " + matcher.matches());
 //x.add("[" + i + "]: " + stes[i].getClassName() + "#" + stes[i].getMethodName() + " - " + matcher.matches());
@@ -137,7 +136,7 @@ t.printStackTrace(System.err);
                 sb.append("Unknown");
             }
         } else {
-            sb.append(record.getSourceClassName() != null ? StringUtil.getClassName(record.getSourceClassName()) : "???");
+            sb.append(record.getSourceClassName() != null ? record.getSourceClassName() : "???");
             sb.append(".");
             sb.append(record.getSourceMethodName());
             sb.append("(");
